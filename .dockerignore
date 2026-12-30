@@ -1,0 +1,6 @@
+# Only what the image needs reaches the build: package.json, the lockfile, server.js and the page.
+*
+!package.json
+!package-lock.json
+!server.js
+!index.html
