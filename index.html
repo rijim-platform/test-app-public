@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rijim birth certificate</title>
+<style>
+  /* Layout idea: a registry document. Left, the newborn in orbit; right, the form with its fields.
+     One visual world (deep space and a paper form), so it stays single-theme on purpose.
+     No outside files at all: system fonts, drawings as inline SVG, no script. */
+  :root {
+    color-scheme: dark;
+    --space: #140a40;
+    --star: #ffffff;
+    --paper: #e8eee9;
+    --ink: #12262b;
+    --ink-soft: #4a6166;
+    --signal: #ff9d2e;
+    --aqua: #58d0c9;
+    --rule: #b9c7c2;
+    --display: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+    --body: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    background-color: var(--space);
+    /* Distant stars: tiny dots drawn by the stylesheet itself, on three tiles of different sizes
+       so the pattern does not visibly repeat. No image file. */
+    background-image:
+      radial-gradient(circle at 23px 41px, #ffffffcc 0, #ffffffcc 0.8px, transparent 1.6px),
+      radial-gradient(circle at 151px 97px, #ffffff88 0, #ffffff88 0.7px, transparent 1.5px),
+      radial-gradient(circle at 89px 203px, #ffffffaa 0, #ffffffaa 0.9px, transparent 1.7px),
+      radial-gradient(circle at 61px 19px, #ffffff77 0, #ffffff77 0.7px, transparent 1.5px),
+      radial-gradient(circle at 241px 167px, #ffffff99 0, #ffffff99 0.8px, transparent 1.6px),
+      radial-gradient(circle at 133px 281px, #ffffffdd 0, #ffffffdd 1.0px, transparent 1.8px),
+      radial-gradient(circle at 307px 59px, #ffffff66 0, #ffffff66 0.7px, transparent 1.5px),
+      radial-gradient(circle at 47px 331px, #ffffff88 0, #ffffff88 0.8px, transparent 1.6px),
+      radial-gradient(circle at 211px 23px, #ffffff70 0, #ffffff70 0.6px, transparent 1.4px),
+      radial-gradient(circle at 389px 251px, #ffffffaa 0, #ffffffaa 0.9px, transparent 1.7px);
+    background-size: 263px 239px, 263px 239px, 263px 239px, 347px 311px, 347px 311px, 347px 311px, 431px 397px, 431px 397px, 431px 397px, 431px 397px;
+    color: var(--paper);
+    font-family: var(--body);
+    font-size: 17px;
+    line-height: 1.5;
+  }
+  .wrap {
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 40px 20px 56px;
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: 40px;
+    align-items: start;
+  }
+  .sky { position: sticky; top: 24px; }
+  .sky svg { display: block; width: 100%; height: auto; max-width: 460px; margin-top: 8px; overflow: visible; }
+  .caption {
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--aqua);
+    margin: 14px 0 0;
+  }
+  .caption b { color: var(--signal); font-weight: 600; }
+
+  .form {
+    background: var(--paper);
+    color: var(--ink);
+    border-radius: 6px;
+    padding: 32px 34px 30px;
+    box-shadow: 0 0 0 1px #ffffff14, 0 24px 60px #00000066;
+    position: relative;
+  }
+  .regline {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    border-bottom: 2px solid var(--ink);
+    padding-bottom: 10px;
+  }
+  h1 {
+    font-family: var(--display);
+    font-weight: 600;
+    font-size: clamp(34px, 5vw, 50px);
+    line-height: 1.05;
+    letter-spacing: -.01em;
+    margin: 22px 0 6px;
+    text-wrap: balance;
+  }
+  .lede { margin: 0 0 22px; color: var(--ink-soft); max-width: 46ch; padding-right: 132px; }
+  h1 { padding-right: 132px; }
+
+  dl { margin: 0; display: grid; grid-template-columns: 11.5rem minmax(0, 1fr); }
+  dt, dd { padding: 11px 0; border-top: 1px solid var(--rule); margin: 0; }
+  dt {
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    padding-top: 15px;
+    padding-right: 14px;
+  }
+  dd { font-size: 18px; }
+  dd.name { font-family: var(--display); font-size: 30px; line-height: 1.1; font-weight: 600; }
+  dd code { font-family: var(--mono); font-size: .92em; background: #12262b12; padding: 1px 6px; border-radius: 4px; }
+  dd ul { margin: 0; padding-left: 1.1em; }
+  dd li + li { margin-top: 3px; }
+
+  .about {
+    margin-top: 24px;
+    padding-top: 18px;
+    border-top: 2px solid var(--ink);
+    display: flex;
+    gap: 22px;
+    align-items: flex-end;
+    justify-content: space-between;
+    flex-wrap: wrap;
+  }
+  .about p { margin: 0; max-width: 44ch; }
+  .about h2 {
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    font-weight: 400;
+    margin: 0 0 6px;
+  }
+  .go {
+    display: inline-block;
+    background: var(--ink);
+    color: var(--paper);
+    text-decoration: none;
+    font-weight: 600;
+    padding: 12px 18px;
+    border-radius: 4px;
+    white-space: nowrap;
+  }
+  .go:hover { background: #0a181b; }
+  .go:focus-visible, a:focus-visible { outline: 3px solid var(--signal); outline-offset: 3px; }
+  .go span { color: var(--signal); }
+
+  .seal { position: absolute; right: 26px; top: 86px; width: 118px; height: 118px; transform: rotate(-11deg); }
+
+  .craft { animation: bob 5s ease-in-out infinite; transform-origin: 318px 128px; }
+  .twinkle { animation: twinkle 3.6s ease-in-out infinite; }
+  .twinkle.b { animation-delay: 1.3s; }
+  @keyframes bob { 0%, 100% { transform: translateY(0) rotate(-14deg); } 50% { transform: translateY(-7px) rotate(-11deg); } }
+  @keyframes twinkle { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
+  @media (prefers-reduced-motion: reduce) { .craft, .twinkle { animation: none; } }
+
+  @media (max-width: 820px) {
+    .wrap { grid-template-columns: minmax(0, 1fr); gap: 22px; padding-top: 24px; }
+    .sky { position: static; }
+    .sky svg { max-width: 300px; }
+    .seal { width: 86px; height: 86px; top: 78px; right: 14px; }
+    h1, .lede { padding-right: 96px; }
+  }
+  @media (max-width: 520px) {
+    .form { padding: 24px 18px 22px; }
+    dl { grid-template-columns: minmax(0, 1fr); }
+    dt { border-top: 1px solid var(--rule); padding-bottom: 0; }
+    dd { border-top: 0; padding-top: 3px; }
+    h1 { padding-right: 84px; }
+  }
+</style>
+</head>
+<body>
+<main class="wrap">
+
+  <section class="sky" aria-label="Illustration">
+    <svg viewBox="0 0 420 420" role="img" aria-labelledby="skyTitle">
+      <title id="skyTitle">A small container-shaped spacecraft in orbit around a planet made of network links</title>
+      <!-- stars -->
+      <g fill="#e8eee9">
+        <circle cx="38" cy="52" r="1.6"/><circle class="twinkle" cx="92" cy="28" r="2.2"/>
+        <circle cx="150" cy="70" r="1.3"/><circle cx="226" cy="36" r="1.7"/>
+        <circle class="twinkle b" cx="372" cy="44" r="2.3"/><circle cx="394" cy="170" r="1.4"/>
+        <circle cx="30" cy="188" r="1.5"/><circle class="twinkle b" cx="52" cy="330" r="2"/>
+        <circle cx="120" cy="388" r="1.4"/><circle cx="300" cy="392" r="1.7"/>
+        <circle class="twinkle" cx="384" cy="318" r="2.1"/><circle cx="262" cy="92" r="1.2"/>
+      </g>
+      <!-- orbit, far side -->
+      <g transform="rotate(-16 210 238)">
+        <ellipse cx="210" cy="238" rx="178" ry="60" fill="none" stroke="#ff9d2e" stroke-opacity=".35" stroke-width="2" stroke-dasharray="3 9" stroke-linecap="round"/>
+      </g>
+      <!-- the planet: the internet -->
+      <circle cx="210" cy="238" r="96" fill="#140a40" stroke="#58d0c9" stroke-width="2"/>
+      <g fill="none" stroke="#58d0c9" stroke-opacity=".45" stroke-width="1.2">
+        <ellipse cx="210" cy="238" rx="96" ry="34"/>
+        <ellipse cx="210" cy="238" rx="40" ry="96"/>
+        <ellipse cx="210" cy="238" rx="74" ry="96"/>
+        <path d="M118 210 H302 M124 270 H296"/>
+      </g>
+      <g stroke="#58d0c9" stroke-width="1.6" fill="none">
+        <path d="M160 200 L210 176 L262 208 L236 262 L176 270 L160 200 M210 176 L236 262 M160 200 L262 208"/>
+      </g>
+      <g fill="#58d0c9">
+        <circle cx="160" cy="200" r="5"/><circle cx="210" cy="176" r="5"/><circle cx="262" cy="208" r="5"/>
+        <circle cx="236" cy="262" r="5"/><circle cx="176" cy="270" r="5"/>
+      </g>
+      <circle cx="236" cy="262" r="5" fill="#ff9d2e"/>
+      <!-- orbit, near side -->
+      <g transform="rotate(-16 210 238)">
+        <path d="M32 238 A178 60 0 0 0 388 238" fill="none" stroke="#ff9d2e" stroke-width="2.4" stroke-dasharray="3 9" stroke-linecap="round"/>
+      </g>
+      <!-- the newborn: a container with solar wings -->
+      <g class="craft">
+        <rect x="262" y="118" width="22" height="20" rx="2" fill="#58d0c9" opacity=".85"/>
+        <rect x="352" y="118" width="22" height="20" rx="2" fill="#58d0c9" opacity=".85"/>
+        <path d="M284 128 H292 M344 128 H352" stroke="#e8eee9" stroke-width="2"/>
+        <rect x="292" y="108" width="52" height="40" rx="5" fill="#ff9d2e"/>
+        <path d="M303 112 V144 M313 112 V144 M323 112 V144 M333 112 V144" stroke="#140a40" stroke-opacity=".4" stroke-width="2"/>
+        <circle cx="318" cy="128" r="8" fill="#140a40"/>
+        <circle cx="318" cy="128" r="4" fill="#58d0c9"/>
+        <path d="M318 108 V96" stroke="#e8eee9" stroke-width="2"/>
+        <circle cx="318" cy="93" r="3.5" fill="#e8eee9"/>
+      </g>
+    </svg>
+    <p class="caption">Last seen: low internet orbit, <b>just above port 443</b></p>
+  </section>
+
+  <article class="form">
+    <div class="regline"><span>Registry of new platforms</span><span>Certificate No. 0001</span></div>
+
+    <svg class="seal" viewBox="0 0 120 120" role="img" aria-label="Seal: it works">
+      <circle cx="60" cy="60" r="56" fill="none" stroke="#ff9d2e" stroke-width="3"/>
+      <circle cx="60" cy="60" r="46" fill="none" stroke="#ff9d2e" stroke-width="1.5" stroke-dasharray="2 5"/>
+      <path d="M60 30 l5.3 10.8 11.9 1.7 -8.6 8.4 2 11.9 -10.6 -5.6 -10.6 5.6 2 -11.9 -8.6 -8.4 11.9 -1.7z" fill="#ff9d2e"/>
+      <text x="60" y="84" text-anchor="middle" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="13" font-weight="700" letter-spacing="1.5" fill="#ff9d2e">IT WORKS</text>
+    </svg>
+
+    <h1>Certificate of Birth</h1>
+    <p class="lede">This certifies that a new developer platform has arrived, is breathing normally, and answers when called.</p>
+
+    <dl>
+      <dt>Name</dt>
+      <dd class="name">Rijim</dd>
+
+      <dt>Born</dt>
+      <dd>December 2026</dd>
+
+      <dt>Place of birth</dt>
+      <dd>Low internet orbit, just above port 443</dd>
+
+      <dt>Labour</dt>
+      <dd>Long. Dozens of pull requests. Everyone is doing fine.</dd>
+
+      <dt>Weight</dt>
+      <dd>One container. The doctor says it will gain.</dd>
+
+      <dt>Blood type</dt>
+      <dd>HTTPS positive</dd>
+
+      <dt>Parents</dt>
+      <dd>One network engineer and a crew of tireless AI agents</dd>
+
+      <dt>Delivered by</dt>
+      <dd><code>git push</code></dd>
+
+      <dt>First words</dt>
+      <dd>"404 Not Found." Second words: "It works."</dd>
+
+      <dt>Allergies</dt>
+      <dd>Root access. Open ports. Passwords in plain text.</dd>
+
+      <dt>Distinguishing marks</dt>
+      <dd>
+        <ul>
+          <li>Turns strangers away at the airlock</li>
+          <li>Passed 17 isolation tests before it could walk</li>
+        </ul>
+      </dd>
+
+      <dt>Sleep schedule</dt>
+      <dd>Naps at night for now. The parents are watching the electricity bill.</dd>
+
+      <dt>Mission</dt>
+      <dd>Get your app live in under five minutes.</dd>
+    </dl>
+
+    <div class="about">
+      <div>
+        <h2>What is this page?</h2>
+        <p>Rijim is a developer platform. Connect your repository, and it builds and runs your app at a secure address. This page is the first app it ever ran.</p>
+      </div>
+      <a class="go" href="https://rijim.io">Meet the platform at rijim.io <span>&rarr;</span></a>
+    </div>
+  </article>
+
+</main>
+</body>
+</html>
